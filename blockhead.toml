@@ -1,0 +1,64 @@
+# blockhead.toml — service topology and gate for agent workspaces of this repo.
+#
+# This file lets blockhead (a local multi-agent orchestrator) spin up isolated
+# git-worktree workspaces from this repo and check the work agents do there.
+# Plain uv/pip ignore it. Each workspace blockhead creates gets its own 100-port
+# block; `preferred_offset` picks each service's port within that block.
+#
+# Placeholders:
+#   {port}            this service's allocated port (block base + preferred_offset)
+#   {workspace_path}  absolute path to the worktree
+#
+# Gate layers (`blockhead repo checks bsharp-transcribe --ref <ref>` prints what each runs):
+#   pre-deliver   before an agent's work is delivered. [gate.always] runs on
+#                 every diff; [gate.full] runs on any code diff. A docs-only
+#                 diff (docs/, *.md) runs [gate.always] alone.
+#   setup         installs dependencies in a scratch, backstop or dev-health
+#                 worktree before any check runs there.
+#   merge-result  on the PR merged into trunk, just before merge.
+#   trunk         on each new trunk tip: catches a break that landed anyway.
+#   dev-health    hourly on trunk: [gate.full] (no [gate.dev_health] is set).
+# Stack: Python, uv-managed, no dev services.
+
+# Workspace creation requires at least one service, and this tool has no dev services, so this
+# declares one cheap placeholder process: a static file server over the repo.
+[services.docs]
+kind = "static"
+preferred_offset = 0
+launch = "python3 -m http.server {port} --bind 127.0.0.1 --directory ."
+health = "http://localhost:{port}/"
+
+# Create the worktree's .venv so an agent can run tests straight away. Hooks are advisory; a
+# failure never kills the workspace.
+[hooks.post_create]
+commands = ["uv sync"]
+timeout = 900
+
+# `defaults = "none"`: a table this file doesn't set runs nothing, instead of inheriting
+# blockhead's own Django/React steps (mypy, tsc, Django pytest), which fail here. With no backend
+# app root or frontend prefix, every code path lands in [gate.full].
+[gate]
+defaults = "none"
+timeout = 1200
+
+[gate.doc_only_paths]
+prefixes = ["docs/"]
+suffixes = [".md"]
+
+# --locked: a uv.lock that is out of date with pyproject.toml fails here, not mid-check.
+[gate.setup]
+commands = [{ name = "uv-sync", command = "uv sync --locked", timeout = 900 }]
+
+[gate.always]
+commands = [{ name = "gitleaks", command = "gitleaks protect --staged --no-banner --redact --verbose" }]
+
+# ruff, ruff format, pytest: the same script you run before committing.
+[gate.full]
+commands = [{ name = "check", command = "./scripts/check.sh", timeout = 900 }]
+
+# The whole check is cheap here, so the merge and the trunk tip run it too.
+[gate.merge_result]
+commands = [{ name = "check", command = "./scripts/check.sh", timeout = 900 }]
+
+[gate.trunk]
+commands = [{ name = "check", command = "./scripts/check.sh", timeout = 900 }]

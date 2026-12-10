@@ -1,0 +1,40 @@
+# CLAUDE.md
+
+bsharp-transcribe turns a recording of a piano piece into MIDI. It is a small wrapper around
+[Transkun](https://github.com/Yujia-Yan/Transkun), with an installer and a menu. It is
+open source (Apache-2.0) and stands alone: it shares no code with any other product.
+
+## Layout
+
+- `pyproject.toml`: the project, managed with uv. Commit `uv.lock` with any dependency change.
+- `src/bsharp_transcribe/`: the package (src layout).
+- `tests/`: pytest tests, mirroring the package's modules.
+- `scripts/check.sh`: the one quality check (ruff, ruff format, pytest).
+- `blockhead.toml`: how blockhead runs agents here (placeholder static service, a `uv sync`
+  hook, and the gate checks below).
+- `.claude/commands/`: `/start` (a session worktree via `blockhead work prepare`), `/test`
+  (pytest for the touched modules) and `/ship` (the full gate, commit, PR).
+
+## Checks
+
+blockhead runs these from `blockhead.toml`'s `[gate]` (`defaults = "none"`, so nothing else
+runs). `blockhead repo checks bsharp-transcribe --ref <ref>` prints the effective plan.
+
+- **Before delivery:** `./scripts/check.sh` for any code change, plus gitleaks. A docs-only
+  change (`docs/`, `*.md`) runs gitleaks alone.
+- **Before merge, on the merged result, and on each new trunk tip:** `./scripts/check.sh`.
+- **Setup** for the worktrees those checks run in: `uv sync --locked`.
+
+## Rules
+
+- Use `uv run` for all Python (`uv run pytest`, `uv run python -m …`), never bare `python`.
+- Run `./scripts/check.sh` before committing. The pre-delivery gate runs exactly this, so
+  green locally means green at the gate.
+- **Tests never download a model or run real inference.** Transkun and its checkpoint are
+  heavy; tests mock the transcriber at its boundary and use tiny fixture files. A test that
+  needs the real model is opt-in, never part of `check.sh`.
+- **Licenses.** A new dependency must be under a permissive license (MIT, BSD, Apache-2.0,
+  ISC, PSF). Model weights are never committed to this repo; they are downloaded at install
+  time from their upstream, and their license and training data are noted in the README.
+- Base branch is `dev`; every PR targets it. Branch prefixes: `feature/`, `fix/`, `chore/`.
+- PR titles under 70 characters; the body has a Summary and a Test plan.
