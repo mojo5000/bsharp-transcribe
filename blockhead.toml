@@ -21,11 +21,12 @@
 # Stack: Python, uv-managed, no dev services.
 
 # Workspace creation requires at least one service, and this tool has no dev services, so this
-# declares one cheap placeholder process: a static file server over the repo.
+# declares one cheap placeholder process: a static file server over docs/ only (never the repo
+# root, which would serve .git and .venv).
 [services.docs]
 kind = "static"
 preferred_offset = 0
-launch = "python3 -m http.server {port} --bind 127.0.0.1 --directory ."
+launch = "python3 -m http.server {port} --bind 127.0.0.1 --directory docs"
 health = "http://localhost:{port}/"
 
 # Create the worktree's .venv so an agent can run tests straight away. Hooks are advisory; a
@@ -49,8 +50,10 @@ suffixes = [".md"]
 [gate.setup]
 commands = [{ name = "uv-sync", command = "uv sync --locked", timeout = 900 }]
 
+# Scan the branch's commits as well as the index. An agent's runner commits everything before
+# the gate runs, so a staged-only scan would see an empty index and pass any leak.
 [gate.always]
-commands = [{ name = "gitleaks", command = "gitleaks protect --staged --no-banner --redact --verbose" }]
+commands = [{ name = "gitleaks", command = 'gitleaks git --no-banner --redact --verbose --log-opts="origin/dev..HEAD" . && gitleaks git --staged --no-banner --redact --verbose .' }]
 
 # ruff, ruff format, pytest: the same script you run before committing.
 [gate.full]

@@ -8,9 +8,9 @@ Finalize the current branch and open a pull request against the repository's bas
 blockhead gate run --full
 ```
 
-The gate is defined only in `blockhead.toml` (`[gate]`): the full plan runs `./scripts/check.sh` (ruff, ruff format, pytest) plus a `--staged` gitleaks scan. `/ship` lists no commands of its own; to change what the gate runs, edit `blockhead.toml`. The verb exits non-zero when any step fails; add `--report` for the step-by-step output.
+The gate is defined only in `blockhead.toml` (`[gate]`): the full plan runs `./scripts/check.sh` (ruff, ruff format, pytest) plus a gitleaks scan of the branch's commits and the index. `/ship` lists no commands of its own; to change what the gate runs, edit `blockhead.toml`. The verb exits non-zero when any step fails; add `--report` for the step-by-step output.
 
-The secret scan reads the index, so **stage before the gate runs**.
+The secret scan reads the branch's commits and the index, so **stage before the gate runs**.
 
 ## Steps
 
