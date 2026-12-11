@@ -1,9 +1,9 @@
 """The `bsharp-transcribe` command line: a click group that auto-registers subcommands.
 
-Every module in `bsharp_transcribe.commands` that exposes a `command` is added to the group,
-so a new subcommand is a new file and needs no edit here. With no subcommand it opens the
-menu when stdin is a terminal, and otherwise prints the help and exits 2. Nothing here
-imports torch.
+Every module in `bsharp_transcribe.commands` that exposes a `command` (or a `commands` tuple,
+for a pair such as install and uninstall) is added to the group, so a new subcommand is a new
+file and needs no edit here. With no subcommand it opens the menu when stdin is a terminal,
+and otherwise prints the help and exits 2. Nothing here imports torch.
 """
 
 import importlib
@@ -38,9 +38,10 @@ def main(ctx: click.Context) -> None:
 def _register_commands() -> None:
     for info in pkgutil.iter_modules(commands.__path__):
         module = importlib.import_module(f"{commands.__name__}.{info.name}")
-        command = getattr(module, "command", None)
-        if isinstance(command, click.Command):
-            main.add_command(command)
+        found = getattr(module, "commands", None) or (getattr(module, "command", None),)
+        for command in found:
+            if isinstance(command, click.Command):
+                main.add_command(command)
 
 
 _register_commands()
