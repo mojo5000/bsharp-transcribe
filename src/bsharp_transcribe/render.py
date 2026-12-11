@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Drawing a run's events: as protocol JSON lines, or as rich text for a human.
 
 Both renderers are `EventHandler`s, so the runner never knows which one it is feeding.

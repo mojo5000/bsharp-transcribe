@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The interactive menu: `bsharp-transcribe` with no arguments, in a terminal.
 
 A blockhead-clikit `Menu` over the same actions as the CLI. Each item asks its questions,

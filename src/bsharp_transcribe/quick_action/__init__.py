@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The "Transcribe to MIDI" Quick Action: an Automator bundle shipped as package data.
 
 Its one step is a zsh script that runs `bsharp-transcribe transcribe --json` on the files

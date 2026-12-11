@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The serve worker: protocol v1 requests on stdin, each job's events on stdout.
 
 A reader thread parses requests, so a `ping` or a `cancel` is answered while a job runs. The

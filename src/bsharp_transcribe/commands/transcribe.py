@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """`bsharp-transcribe transcribe`: run one job from the command line.
 
 The batch runner does the work; this module turns arguments into a `Job`, picks a renderer

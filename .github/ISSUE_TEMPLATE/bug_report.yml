@@ -1,0 +1,48 @@
+name: Bug report
+description: Something doesn't work as the docs say it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead.
+      placeholder: |
+        I ran `bsharp-transcribe transcribe take.flac` and expected take.transkun.mid,
+        but it failed with …
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `bsharp-transcribe doctor`
+      description: It shows your Python, Transkun, PyTorch, devices and decoders.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Full output of the failing command
+      description: Add `--json` to `transcribe` for the structured error, if it's about a file.
+      render: text
+  - type: input
+    id: audio
+    attributes:
+      label: The input file
+      description: Format, length, channels and sample rate, if you know them. Attach a short sample if you can share one.
+      placeholder: 24-bit 96 kHz stereo WAV, 4 minutes
+  - type: input
+    id: os
+    attributes:
+      label: OS and version
+      placeholder: macOS 15.2 on an M2, Ubuntu 24.04, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: bsharp-transcribe version
+      description: The output of `bsharp-transcribe --version`.
+    validations:
+      required: true

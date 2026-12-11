@@ -17,6 +17,7 @@ touches the network.
 - [Devices](#devices)
 - [Speed and memory](#speed-and-memory)
 - [Licenses](#licenses)
+- [Contributing](#contributing)
 
 [docs/usage.md](docs/usage.md) is the full command reference.
 
@@ -197,4 +198,21 @@ from their upstreams, each under its own license:
 | [setuptools](https://github.com/pypa/setuptools) | MIT |
 
 The rest of the install comes in as dependencies of Transkun and PyTorch, under their own
-licenses.
+licenses. On Linux, PyTorch also brings NVIDIA's CUDA libraries, under NVIDIA's proprietary
+license. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists every package the install
+brings, with its license.
+
+**The model and its training data.** Transkun is by Yujia Yan and Zhiyao Duan. Its papers
+train on the [MAESTRO](https://magenta.tensorflow.org/datasets/maestro) dataset, which is
+licensed CC BY-NC-SA 4.0 (non-commercial). The checkpoint itself is released under MIT, but
+whether a dataset's non-commercial terms carry over to a model trained on it is unsettled; if
+you plan commercial use, judge that for yourself. If you use bsharp-transcribe in research,
+please cite Transkun: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#the-model) has the
+references.
+
+## Contributing
+
+Contributions are welcome: bug reports, fixes, docs and new features.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the checks, and signing off your commits.
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security
+problem, see [SECURITY.md](SECURITY.md) rather than opening an issue.

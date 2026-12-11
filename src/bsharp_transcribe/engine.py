@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The transcription engine: audio samples in, a MIDI result out.
 
 `Engine` is the seam the batch runner and the tests use; `TranskunEngine` is the one real

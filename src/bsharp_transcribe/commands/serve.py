@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """`bsharp-transcribe serve`: a long-lived worker speaking protocol v1 on stdin and stdout.
 
 The worker itself lives in `bsharp_transcribe.serve`; this module wires it to the process's

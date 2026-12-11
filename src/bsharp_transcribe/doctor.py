@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The environment checks behind `bsharp-transcribe doctor`.
 
 Each check returns a `Check`: ok, info, warn or fail, with what it found and how to fix it.

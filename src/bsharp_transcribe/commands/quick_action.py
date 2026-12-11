@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """`bsharp-transcribe install-quick-action` and `uninstall-quick-action`.
 
 They add and remove the "Transcribe to MIDI" Quick Action in `~/Library/Services`; see

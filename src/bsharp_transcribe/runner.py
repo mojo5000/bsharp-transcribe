@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The batch runner: the one place batch behaviour lives.
 
 `run()` expands a job's inputs, plans each output, loads the engine once (and only if a file
