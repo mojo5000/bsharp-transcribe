@@ -17,6 +17,13 @@ dependencies = [
     "blockhead-clikit @ git+https://github.com/mojo5000/blockhead-clikit@v0.1.3",
 ]
 
+# Installed from git at a release tag (vMAJOR.MINOR.PATCH on dev, matching `version` above);
+# see the README's Install section and scripts/bootstrap.sh.
+[project.urls]
+Homepage = "https://github.com/mojo5000/bsharp-transcribe"
+Source = "https://github.com/mojo5000/bsharp-transcribe"
+Issues = "https://github.com/mojo5000/bsharp-transcribe/issues"
+
 [project.scripts]
 bsharp-transcribe = "bsharp_transcribe.cli:main"
 
