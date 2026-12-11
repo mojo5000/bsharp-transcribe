@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Regenerate the audio fixtures: `uv run python tests/fixtures/make_fixtures.py`.
 
 Each fixture is the same short tone, so a test can compare levels across formats.

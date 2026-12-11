@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """`bsharp-transcribe doctor`: check the install and say how to fix what's wrong.
 
 Prints a table of the checks in `bsharp_transcribe.doctor`, or with `--json` one object,

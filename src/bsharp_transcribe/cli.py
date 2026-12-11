@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The `bsharp-transcribe` command line: a click group that auto-registers subcommands.
 
 Every module in `bsharp_transcribe.commands` that exposes a `command` (or a `commands` tuple,

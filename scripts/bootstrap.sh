@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Install bsharp-transcribe on macOS or Linux, then check the install.
 #
 #   sh scripts/bootstrap.sh

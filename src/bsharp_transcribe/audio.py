@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Load a recording as float32 at the model's sample rate.
 
 Transkun's own reader divides every file by 2^15, so a 24-bit or float WAV comes in at the

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Error codes, exit codes and the error a run reports for a file.
 
 The codes are a closed set: docs/protocol.md lists them, and a reader can switch on them.

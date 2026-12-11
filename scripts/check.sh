@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # The one quality check for this repo. blockhead's pre-deliver gate runs exactly this
 # ([gate.full] in blockhead.toml), so green here means green at the gate.
 set -euo pipefail

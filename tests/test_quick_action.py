@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 import os
 import plistlib
 import shutil
@@ -19,6 +20,8 @@ def home(tmp_path, monkeypatch) -> Path:
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
+    # Path.home() reads USERPROFILE on Windows, not HOME.
+    monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.setattr(sys, "platform", "darwin")
     return home
 
@@ -149,6 +152,9 @@ def test_find_cli_prefers_the_script_beside_this_python(tmp_path, monkeypatch):
     assert quick_action.find_cli() == bin_dir / "bsharp-transcribe"
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="which needs a PATHEXT extension; Quick Actions are macOS-only"
+)
 def test_find_cli_falls_back_to_path(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "executable", str(tmp_path / "python"))
     on_path = tmp_path / "bin"

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Opt-in: loads the real Transkun checkpoint. Run with BST_REAL_MODEL=1; never in check.sh."""
 
 import os

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """What differs between macOS, Linux and Windows: for now, opening a file in an app.
 
 `open_file` hands a path to the OS: `open [-a APP]` on macOS, `xdg-open` on Linux (and other

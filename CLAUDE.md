@@ -13,6 +13,11 @@ open source (Apache-2.0) and stands alone: it shares no code with any other prod
   is the full command reference and `docs/protocol.md` the JSON-lines contract; keep them in
   step with the CLI.
 - `scripts/check.sh`: the one quality check (ruff, ruff format, pytest).
+- `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`: for outside
+  contributors. CONTRIBUTING restates the rules below for people; keep the two in step.
+- `THIRD_PARTY_NOTICES.md`: every runtime package in `uv.lock` with its license, and the
+  model's authors, papers and training data.
+- `.github/`: issue and PR templates, and the CI, secret-scan and DCO workflows.
 - `blockhead.toml`: how blockhead runs agents here (placeholder static service, a `uv sync`
   hook, and the gate checks below).
 - `.claude/commands/`: `/start` (a session worktree via `blockhead work prepare`), `/test`
@@ -28,6 +33,9 @@ runs). `blockhead repo checks bsharp-transcribe --ref <ref>` prints the effectiv
 - **Before merge, on the merged result, and on each new trunk tip:** `./scripts/check.sh`.
 - **Setup** for the worktrees those checks run in: `uv sync --locked`.
 
+GitHub Actions also runs `./scripts/check.sh` on macOS, Linux and Windows, gitleaks, and a
+DCO sign-off check, on every pull request. Contributors outside blockhead see only these.
+
 ## Rules
 
 - Use `uv run` for all Python (`uv run pytest`, `uv run python -m …`), never bare `python`.
@@ -38,7 +46,14 @@ runs). `blockhead repo checks bsharp-transcribe --ref <ref>` prints the effectiv
   needs the real model is opt-in, never part of `check.sh`.
 - **Licenses.** A new dependency must be under a permissive license (MIT, BSD, Apache-2.0,
   ISC, PSF). Model weights are never committed to this repo; they are downloaded at install
-  time from their upstream. The README's Licenses section states each one's license; add a
-  row there for any new dependency.
+  time from their upstream. Every runtime package in `uv.lock`, direct or transitive, has a
+  row in `THIRD_PARTY_NOTICES.md` (`tests/test_third_party_notices.py` fails otherwise); a
+  new direct dependency also gets a row in the README's Licenses table. The model's authors,
+  papers and training data (MAESTRO, CC BY-NC-SA 4.0) stay named in both files.
+- **Every source file** (`.py`, `.sh`) starts with `# SPDX-License-Identifier: Apache-2.0`,
+  after any shebang; the same test checks it.
+- **Sign off every commit** (`git commit -s`): the DCO check fails a PR with a commit whose
+  message lacks `Signed-off-by:` matching its author.
+- Add a line under "Unreleased" in `CHANGELOG.md` for any change a user would notice.
 - Base branch is `dev`; every PR targets it. Branch prefixes: `feature/`, `fix/`, `chore/`.
 - PR titles under 70 characters; the body has a Summary and a Test plan.

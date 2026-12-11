@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The vocabulary of the tool: the job, the events a run emits, and their JSON form.
 
 The core reports progress through an `on_event` callback (an `EventHandler`). The CLI's
