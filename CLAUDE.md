@@ -9,6 +9,9 @@ open source (Apache-2.0) and stands alone: it shares no code with any other prod
 - `pyproject.toml`: the project, managed with uv. Commit `uv.lock` with any dependency change.
 - `src/bsharp_transcribe/`: the package (src layout).
 - `tests/`: pytest tests, mirroring the package's modules.
+- `README.md`: for users (install, use, formats, devices, speed, licenses). `docs/usage.md`
+  is the full command reference and `docs/protocol.md` the JSON-lines contract; keep them in
+  step with the CLI.
 - `scripts/check.sh`: the one quality check (ruff, ruff format, pytest).
 - `blockhead.toml`: how blockhead runs agents here (placeholder static service, a `uv sync`
   hook, and the gate checks below).
@@ -35,6 +38,7 @@ runs). `blockhead repo checks bsharp-transcribe --ref <ref>` prints the effectiv
   needs the real model is opt-in, never part of `check.sh`.
 - **Licenses.** A new dependency must be under a permissive license (MIT, BSD, Apache-2.0,
   ISC, PSF). Model weights are never committed to this repo; they are downloaded at install
-  time from their upstream, and their license and training data are noted in the README.
+  time from their upstream. The README's Licenses section states each one's license; add a
+  row there for any new dependency.
 - Base branch is `dev`; every PR targets it. Branch prefixes: `feature/`, `fix/`, `chore/`.
 - PR titles under 70 characters; the body has a Summary and a Test plan.
