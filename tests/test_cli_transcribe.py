@@ -186,6 +186,9 @@ def test_ctrl_c_finishes_the_current_file_then_exits_130(tmp_path, engine):
     first = audio(tmp_path, "a.wav")
     second = audio(tmp_path, "b.wav")
     engine.on_transcribe = lambda call: call == 1 and signal.raise_signal(signal.SIGINT)
+    # Whatever handler was there before, not default_int_handler: a process started in the
+    # background (blockhead's trunk check) begins with SIGINT ignored.
+    before = signal.getsignal(signal.SIGINT)
 
     result = invoke("--json", str(first), str(second))
 
@@ -194,4 +197,4 @@ def test_ctrl_c_finishes_the_current_file_then_exits_130(tmp_path, engine):
     assert [e["event"] for e in events][-3:] == ["file_finished", "file_failed", "run_finished"]
     assert events[-2]["error"]["code"] == "cancelled"
     assert engine.calls == 1
-    assert signal.getsignal(signal.SIGINT) is signal.default_int_handler
+    assert signal.getsignal(signal.SIGINT) is before
