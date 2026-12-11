@@ -29,6 +29,10 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Ruff also formats Python blocks in Markdown, but the gate runs check.sh on code changes only
+# (docs/ and *.md run gitleaks alone), so a docs PR could break trunk unseen. Docs may also
+# quote other projects' code verbatim (docs/upstream/).
+extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
