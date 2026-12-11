@@ -169,9 +169,60 @@ def test_force_and_out_dir_reach_the_job(tmp_path, engine):
     assert engine.device == "cpu"
 
 
-def test_open_is_accepted(tmp_path, engine):
-    result = invoke("--json", "--open", str(audio(tmp_path, "take.wav")))
+@pytest.fixture
+def opened(monkeypatch) -> list[tuple[Path, str | None]]:
+    """Every file the command opens; nothing really opens."""
+    seen: list[tuple[Path, str | None]] = []
+    monkeypatch.setattr(transcribe, "open_file", lambda path, app, warn: seen.append((path, app)))
+    return seen
+
+
+def test_open_opens_only_the_files_written_after_the_run(tmp_path, engine, opened):
+    written = audio(tmp_path, "a.wav")
+    kept = audio(tmp_path, "b.wav")
+    (tmp_path / "b.transkun.mid").write_bytes(b"old")
+
+    result = invoke("--json", "--open", str(written), str(kept), str(tmp_path / "missing.wav"))
+
+    assert result.exit_code != 0
+    assert lines(result.stdout)[-1]["event"] == "run_finished"
+    assert opened == [(tmp_path / "a.transkun.mid", None)]
+
+
+def test_app_opens_in_the_named_app(tmp_path, engine, opened):
+    result = invoke("--json", "--open", "--app", "bsharp", str(audio(tmp_path, "take.wav")))
     assert result.exit_code == 0, result.stderr
+    assert opened == [(tmp_path / "take.transkun.mid", "bsharp")]
+
+
+def test_app_implies_open(tmp_path, engine, opened):
+    result = invoke("--json", "--app", "bsharp", str(audio(tmp_path, "take.wav")))
+    assert result.exit_code == 0, result.stderr
+    assert opened == [(tmp_path / "take.transkun.mid", "bsharp")]
+
+
+def test_nothing_opens_without_open(tmp_path, engine, opened):
+    result = invoke("--json", str(audio(tmp_path, "take.wav")))
+    assert result.exit_code == 0, result.stderr
+    assert opened == []
+
+
+def test_a_file_that_wont_open_is_a_warning_not_a_failure(tmp_path, engine, monkeypatch):
+    def fail(path, app, warn):
+        warn("--app bsharp only works on macOS; using the default app instead.")
+        raise transcribe.OpenError(f"Could not open {path}: no opener")
+
+    monkeypatch.setattr(transcribe, "open_file", fail)
+    first = audio(tmp_path, "a.wav")
+    second = audio(tmp_path, "b.wav")
+
+    result = invoke("--json", "--app", "bsharp", str(first), str(second))
+
+    assert result.exit_code == 0
+    assert [e["event"] for e in lines(result.stdout)][-1] == "run_finished"
+    assert result.stderr.count("only works on macOS") == 1
+    assert "Could not open" in result.stderr and "a.transkun.mid" in result.stderr
+    assert "b.transkun.mid" in result.stderr
 
 
 @pytest.mark.parametrize("args", [[], ["--device", "tpu", "a.wav"], ["--bogus", "a.wav"]])
