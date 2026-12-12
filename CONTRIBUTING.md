@@ -48,9 +48,8 @@ more on Linux. After that, `uv run bsharp-transcribe …` runs your working copy
 
 ### Dependencies
 
-A new dependency needs a permissive license: MIT, BSD, Apache-2.0, ISC or PSF. If you need
-something else, ask in an issue first. Add the package with `uv add`, commit `uv.lock`, and
-add a row for it, and for any new package it brings, to
+A new dependency may be under any license, permissive or copyleft. Add the package with
+`uv add`, commit `uv.lock`, and add a row for it, and for any new package it brings, to
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); a test fails until the table matches
 `uv.lock`. Model weights are never committed: they come from their upstream at install time.
 
