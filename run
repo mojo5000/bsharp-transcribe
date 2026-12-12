@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Run this working copy's bsharp-transcribe. With no arguments, in a terminal, it opens the
+# menu; any arguments go to the CLI as they are (./run doctor, ./run transcribe take.wav).
+# It stays in the caller's directory, so relative paths mean what they say.
+set -euo pipefail
+
+exec uv run --project "$(dirname "$0")" bsharp-transcribe "$@"

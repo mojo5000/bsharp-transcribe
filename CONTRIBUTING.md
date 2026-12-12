@@ -21,7 +21,8 @@ uv run bsharp-transcribe doctor
 ```
 
 The first `uv sync` downloads PyTorch and Transkun with its checkpoint: about 300 MB on a Mac,
-more on Linux. After that, `uv run bsharp-transcribe …` runs your working copy.
+more on Linux. After that, `./run …` (or `uv run bsharp-transcribe …`) runs your working copy;
+`./run` alone opens the menu.
 
 ## Make the change
 
