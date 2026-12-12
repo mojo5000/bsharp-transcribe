@@ -46,9 +46,12 @@ DCO sign-off check, on every pull request. Contributors outside blockhead see on
 - **Tests never download a model or run real inference.** Transkun and its checkpoint are
   heavy; tests mock the transcriber at its boundary and use tiny fixture files. A test that
   needs the real model is opt-in, never part of `check.sh`.
-- **Licenses.** A new dependency may be under any license, permissive or copyleft. Model
-  weights are never committed to this repo; they are downloaded at install time from their
-  upstream. Every runtime package in `uv.lock`, direct or transitive, has a row in
+- **Licenses.** A new dependency may be permissive (MIT, BSD, Apache-2.0, ISC, PSF) or weak
+  copyleft (LGPL, MPL), used unmodified as a separate library and never redistributed. A GPL
+  or AGPL dependency needs the user's decision first, since it makes the combined program
+  GPL; GPLv2-only is incompatible with Apache-2.0 and can't be used. Model weights are never
+  committed to this repo; they are downloaded at install time from their upstream. Every
+  runtime package in `uv.lock`, direct or transitive, has a row in
   `THIRD_PARTY_NOTICES.md` (`tests/test_third_party_notices.py` fails otherwise); a new
   direct dependency also gets a row in the README's Licenses table. The model's authors,
   papers and training data (MAESTRO, CC BY-NC-SA 4.0) stay named in both files.
