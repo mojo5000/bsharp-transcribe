@@ -13,6 +13,8 @@ open source (Apache-2.0) and stands alone: it shares no code with any other prod
   is the full command reference and `docs/protocol.md` the JSON-lines contract; keep them in
   step with the CLI.
 - `scripts/check.sh`: the one quality check (ruff, ruff format, pytest).
+- `run`: runs this working copy's CLI (`uv run bsharp-transcribe "$@"`); with no arguments,
+  the menu.
 - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`: for outside
   contributors. CONTRIBUTING restates the rules below for people; keep the two in step.
 - `THIRD_PARTY_NOTICES.md`: every runtime package in `uv.lock` with its license, and the
