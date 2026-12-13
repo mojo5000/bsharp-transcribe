@@ -49,8 +49,11 @@ more on Linux. After that, `./run …` (or `uv run bsharp-transcribe …`) runs 
 
 ### Dependencies
 
-A new dependency may be under any license, permissive or copyleft. Add the package with
-`uv add`, commit `uv.lock`, and add a row for it, and for any new package it brings, to
+A new dependency may be permissive (MIT, BSD, Apache-2.0, ISC, PSF) or weak copyleft (LGPL,
+MPL), used unmodified as a separate library; bsharp-transcribe never redistributes it. A GPL
+or AGPL dependency would make the combined program GPL, so ask in an issue first. GPLv2-only
+is incompatible with Apache-2.0 and can't be used. Add the package with `uv add`, commit
+`uv.lock`, and add a row for it, and for any new package it brings, to
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); a test fails until the table matches
 `uv.lock`. Model weights are never committed: they come from their upstream at install time.
 
