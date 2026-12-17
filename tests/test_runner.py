@@ -196,7 +196,7 @@ def test_an_existing_output_in_out_dir_is_skipped(tmp_path, take):
 def test_a_folder_expands_to_its_audio_files_sorted_and_not_recursively(tmp_path):
     folder = tmp_path / "takes"
     folder.mkdir()
-    for name in ("b.WAV", "a.m4a", "c.caf", "notes.txt", ".hidden.wav"):
+    for name in ("b.WAV", "a.m4a", "c.caf", "e.opus", "f.webm", "notes.txt", ".hidden.wav"):
         (folder / name).write_bytes(b"")
     (folder / "sub").mkdir()
     (folder / "sub" / "d.wav").write_bytes(b"")
@@ -206,6 +206,8 @@ def test_a_folder_expands_to_its_audio_files_sorted_and_not_recursively(tmp_path
         folder / "a.m4a",
         folder / "b.WAV",
         folder / "c.caf",
+        folder / "e.opus",
+        folder / "f.webm",
         loose,
     ]
 

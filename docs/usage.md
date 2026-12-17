@@ -49,8 +49,10 @@ bsharp-transcribe transcribe recordings/ --out-dir midi/ --device cpu --force
   input or in `--out`. `nocturne.wav` gives `nocturne.transkun.mid`.
 - **Folders** expand to the audio files directly inside them (not in subfolders), sorted by
   name, hidden files left out. The extensions counted as audio are `.wav`, `.aif`, `.aiff`,
-  `.flac`, `.ogg`, `.mp3`, `.m4a`, `.aac`, `.mp4`, `.mov` and `.caf`. A file named directly
-  is tried whatever its extension.
+  `.aifc`, `.caf`, `.flac`, `.ogg`, `.oga`, `.opus`, `.mp3`, `.m4a`, `.aac`, `.wma`, `.wv`,
+  `.mka`, and the video files `.mp4`, `.m4v`, `.mov`, `.mkv`, `.webm`, `.avi` and `.3gp`.
+  The menu's browser lists the same ones. A file named directly is tried whatever its
+  extension.
 - **Existing outputs** are skipped unless you pass `--force`. A run whose files are all
   skipped doesn't load the model, so it finishes at once.
 - **Two inputs, one output.** If two inputs would write the same file (`take.wav` and

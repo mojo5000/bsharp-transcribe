@@ -82,6 +82,55 @@ def test_m4a_loads_through_pyav(monkeypatch):
     assert peak(samples) == pytest.approx(PEAK, abs=0.1)
 
 
+# The extensions a folder expands to beyond WAV/AIFF/FLAC/OGG/MP3/m4a, each with a typical
+# container and codec, encoded at test time so no binary fixture is committed.
+ENCODINGS = {
+    ".aifc": ("aiff", "pcm_s16be", RATE),
+    ".oga": ("ogg", "libopus", 48_000),
+    ".opus": ("ogg", "libopus", 48_000),
+    ".wma": ("asf", "wmav2", RATE),
+    ".wv": ("wv", "wavpack", RATE),
+    ".mka": ("matroska", "aac", RATE),
+    ".m4v": ("mp4", "aac", RATE),
+    ".mkv": ("matroska", "aac", RATE),
+    ".webm": ("webm", "libopus", 48_000),
+    ".avi": ("avi", "ac3", 48_000),
+    ".3gp": ("3gp", "aac", RATE),
+}
+
+
+def encode(path: Path, container_format: str, codec: str, rate: int) -> None:
+    import av
+
+    t = np.arange(int(rate * SECONDS)) / rate
+    samples = (PEAK * np.sin(2 * np.pi * 440 * t)).astype(np.float32)
+    with av.open(str(path), "w", format=container_format) as container:
+        stream = container.add_stream(codec, rate=rate, layout="mono")
+        stream.bit_rate = 64_000
+        frame = av.AudioFrame.from_ndarray(samples[np.newaxis, :], format="fltp", layout="mono")
+        frame.rate = rate
+        for packet in stream.encode(frame):
+            container.mux(packet)
+        for packet in stream.encode(None):
+            container.mux(packet)
+
+
+@pytest.mark.parametrize("extension", sorted(ENCODINGS))
+def test_each_added_extension_decodes_without_a_system_ffmpeg(extension, tmp_path, no_ffmpeg):
+    path = tmp_path / f"tone{extension}"
+    try:
+        encode(path, *ENCODINGS[extension])
+    except Exception as exc:  # an encoder this PyAV build lacks says nothing about decoding
+        pytest.skip(f"PyAV can't encode {extension} here: {exc}")
+
+    samples, duration = load_audio(path, RATE)
+
+    assert samples.shape[0] > 0
+    # Lossy codecs add priming and padding, so allow a few frames either way.
+    assert duration == pytest.approx(SECONDS, abs=0.15)
+    assert peak(samples) == pytest.approx(PEAK, abs=0.15)
+
+
 def test_a_file_no_decoder_reads_raises_unreadable_audio_naming_the_decoders(tmp_path, no_ffmpeg):
     path = tmp_path / "noise.wav"
     path.write_bytes(b"this is not audio" * 64)

@@ -133,9 +133,9 @@ request, event and error code, with a worked session.
 
 Anything with an audio track, mono or stereo, at any sample rate:
 
-- **WAV, AIFF, FLAC, OGG and MP3**, read by soundfile.
-- **m4a/AAC, and video files such as `.mp4` and `.mov`**, read by PyAV, whose ffmpeg
-  libraries come with the install.
+- **WAV, AIFF, CAF, FLAC, OGG, Opus and MP3**, read by soundfile.
+- **m4a/AAC, WMA, WavPack, Matroska audio, and video files such as `.mp4`, `.mov`, `.mkv`
+  and `.webm`**, read by PyAV, whose ffmpeg libraries come with the install.
 - **Anything else ffmpeg reads**, if an `ffmpeg` is on your PATH. It's optional; `doctor`
   says how to install it.
 

@@ -31,7 +31,9 @@ from bsharp_transcribe.events import (
 )
 
 AUDIO_EXTENSIONS = frozenset(
-    {".wav", ".aif", ".aiff", ".flac", ".ogg", ".mp3", ".m4a", ".aac", ".mp4", ".mov", ".caf"}
+    {".wav", ".aif", ".aiff", ".aifc", ".caf", ".flac", ".ogg", ".oga", ".opus", ".mp3"}
+    | {".m4a", ".aac", ".wma", ".wv", ".mka"}
+    | {".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".3gp"}
 )
 """What a folder input expands to. A file named directly is tried whatever its extension."""
 

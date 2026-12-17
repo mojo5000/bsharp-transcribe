@@ -22,6 +22,8 @@ Notable changes to bsharp-transcribe. The format follows
   on an audio file, or "Use this folder" for all the audio in one. "Type a path…" still
   takes a typed, pasted or dragged-in path. Each pick after the first opens where the last
   left off.
+- A folder input, and the menu's browser, now also take `.aifc`, `.oga`, `.opus`, `.wma`,
+  `.wv`, `.mka`, `.m4v`, `.mkv`, `.webm`, `.avi` and `.3gp` files.
 
 ### Fixed
 
