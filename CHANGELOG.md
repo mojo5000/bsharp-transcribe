@@ -16,6 +16,13 @@ Notable changes to bsharp-transcribe. The format follows
 - CI on macOS, Linux and Windows, a secret scan, and a sign-off check on pull requests.
 - An SPDX license header on every source file.
 
+### Fixed
+
+- `doctor` runs `ffmpeg -version` rather than only finding `ffmpeg` on PATH. One that won't
+  start, such as a Homebrew ffmpeg whose libraries were upgraded from under it, is now a
+  warning with the reason and how to repair it, instead of "ok". The ok line shows its
+  version.
+
 ## 0.1.0 - 2026-12-11
 
 The first release.

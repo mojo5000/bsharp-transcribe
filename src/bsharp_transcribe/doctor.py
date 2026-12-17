@@ -38,6 +38,11 @@ FFMPEG_HINTS = {
     "Linux": "sudo apt install ffmpeg",
     "Windows": "winget install Gyan.FFmpeg",
 }
+FFMPEG_REPAIR_HINTS = {
+    "Darwin": "brew upgrade ffmpeg (or brew reinstall ffmpeg)",
+    "Linux": "sudo apt install --reinstall ffmpeg",
+    "Windows": "winget upgrade Gyan.FFmpeg",
+}
 
 
 class Status(StrEnum):
@@ -81,6 +86,23 @@ def _version(dist: str) -> str | None:
         return importlib.metadata.version(dist)
     except importlib.metadata.PackageNotFoundError:
         return None
+
+
+def program_version(path: str) -> str:
+    """The first line `path -version` prints. Raises RuntimeError if the program won't run,
+    with the first line it printed to stderr (a missing library, say)."""
+    try:
+        result = subprocess.run(
+            [path, "-version"], capture_output=True, text=True, timeout=10, check=False
+        )
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("didn't answer `-version` within 10 s") from None
+    except OSError as exc:
+        raise RuntimeError(exc.strerror or str(exc)) from None
+    if result.returncode != 0:
+        first_line = next(iter(result.stderr.strip().splitlines()), "")
+        raise RuntimeError(first_line or f"exited with {result.returncode}")
+    return next(iter(result.stdout.strip().splitlines()), "")
 
 
 def available_memory() -> int | None:
@@ -142,6 +164,7 @@ class Probes:
     import_module: Callable[[str], ModuleType] = _import
     version: Callable[[str], str | None] = _version
     which: Callable[[str], str | None] = shutil.which
+    program_version: Callable[[str], str] = program_version
     available_memory: Callable[[], int | None] = available_memory
     system: Callable[[], str] = platform.system
 
@@ -278,11 +301,23 @@ def check_pyav(probes: Probes) -> Check:
 
 
 def check_ffmpeg(probes: Probes) -> Check:
+    """On PATH is not enough: an ffmpeg whose libraries were upgraded from under it is found
+    but won't start, and the run would only find out on a file that needs it."""
     path = probes.which("ffmpeg")
-    if path:
-        return Check("ffmpeg", Status.OK, f"{path} (optional fallback decoder)")
-    hint = FFMPEG_HINTS.get(probes.system(), "install ffmpeg and put it on PATH")
-    return Check("ffmpeg", Status.INFO, "not on PATH; optional, only a last-resort decoder", hint)
+    if not path:
+        hint = FFMPEG_HINTS.get(probes.system(), "install ffmpeg and put it on PATH")
+        return Check(
+            "ffmpeg", Status.INFO, "not on PATH; optional, only a last-resort decoder", hint
+        )
+    try:
+        version = probes.program_version(path)
+    except RuntimeError as exc:
+        hint = FFMPEG_REPAIR_HINTS.get(probes.system(), "reinstall ffmpeg")
+        detail = f"{path} won't run ({exc}); optional, only a last-resort decoder"
+        return Check("ffmpeg", Status.WARN, detail, hint)
+    match = re.match(r"ffmpeg version (\S+)", version)
+    shown = f"{path}, {match.group(1)}" if match else path
+    return Check("ffmpeg", Status.OK, f"{shown} (optional fallback decoder)")
 
 
 def check_memory(probes: Probes) -> Check:
