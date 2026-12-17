@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 import json
+import sys
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
@@ -51,6 +52,7 @@ class Machine:
         self.versions = {"transkun": "2.0.1", "setuptools": "75.8.0"}
         self.python = (3, 12, 9)
         self.ffmpeg: str | None = "/opt/homebrew/bin/ffmpeg"
+        self.ffmpeg_version: str | Exception = "ffmpeg version 9.1 Copyright (c) 2000-2026"
         self.memory: int | None = 16 * 1024**3
         self.system = "Darwin"
         self.imported: list[str] = []
@@ -67,9 +69,15 @@ class Machine:
             import_module=self.import_module,
             version=self.versions.get,
             which=lambda cmd: self.ffmpeg if cmd == "ffmpeg" else None,
+            program_version=self.program_version,
             available_memory=lambda: self.memory,
             system=lambda: self.system,
         )
+
+    def program_version(self, path: str) -> str:
+        if isinstance(self.ffmpeg_version, Exception):
+            raise self.ffmpeg_version
+        return self.ffmpeg_version
 
     def checks(self) -> dict[str, doctor.Check]:
         return {check.name: check for check in doctor.run_checks(self.probes())}
@@ -162,6 +170,59 @@ def test_ffmpeg_missing_does_not_fail_the_run(machine):
     machine.ffmpeg = None
     result = CliRunner().invoke(main, ["doctor"])
     assert result.exit_code == 0
+
+
+def test_ffmpeg_shows_its_path_and_version(machine):
+    check = machine.checks()["ffmpeg"]
+    assert check.status is Status.OK
+    assert check.detail == "/opt/homebrew/bin/ffmpeg, 9.1 (optional fallback decoder)"
+
+
+@pytest.mark.parametrize(
+    ("system", "hint"),
+    [
+        ("Darwin", "brew upgrade ffmpeg (or brew reinstall ffmpeg)"),
+        ("Linux", "sudo apt install --reinstall ffmpeg"),
+        ("Windows", "winget upgrade Gyan.FFmpeg"),
+    ],
+)
+def test_ffmpeg_that_wont_run_warns_with_the_reason(machine, system, hint):
+    # What a Homebrew ffmpeg does once a library it links is upgraded from under it.
+    machine.ffmpeg_version = RuntimeError(
+        "dyld[42136]: Library not loaded: /opt/homebrew/opt/jpeg-xl/lib/libjxl.0.11.dylib"
+    )
+    machine.system = system
+    check = machine.checks()["ffmpeg"]
+    assert check.status is Status.WARN
+    assert "won't run" in check.detail
+    assert "libjxl.0.11.dylib" in check.detail
+    assert check.fix == hint
+    assert CliRunner().invoke(main, ["doctor"]).exit_code == 0
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="runs a shell script as the program")
+@pytest.mark.parametrize(
+    ("script", "outcome"),
+    [
+        ("echo 'ffmpeg version 9.1 Copyright'", "ffmpeg version 9.1 Copyright"),
+        ("echo 'Library not loaded: libjxl' >&2; exit 134", "Library not loaded: libjxl"),
+        ("exit 3", "exited with 3"),
+    ],
+)
+def test_program_version_runs_the_program(tmp_path, script, outcome):
+    program = tmp_path / "ffmpeg"
+    program.write_text(f"#!/bin/sh\n{script}\n")
+    program.chmod(0o755)
+    if outcome.startswith("ffmpeg"):
+        assert doctor.program_version(str(program)) == outcome
+    else:
+        with pytest.raises(RuntimeError, match=outcome):
+            doctor.program_version(str(program))
+
+
+def test_program_version_of_a_program_that_cant_start(tmp_path):
+    with pytest.raises(RuntimeError):
+        doctor.program_version(str(tmp_path / "missing"))
 
 
 def test_pyav_missing_warns_and_does_not_fail(machine):

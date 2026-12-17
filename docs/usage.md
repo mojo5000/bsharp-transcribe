@@ -132,7 +132,7 @@ it found and, when something is wrong, the command that fixes it.
 | Devices | Which of `cpu`, `mps` and `cuda` this machine has, and what `--device auto` picks. |
 | soundfile | Which of WAV, AIFF, FLAC, OGG and MP3 it reads. |
 | PyAV | PyAV imports, for m4a/AAC and video files. |
-| ffmpeg | An `ffmpeg` on PATH, the optional last-resort decoder. |
+| ffmpeg | An `ffmpeg` on PATH, the optional last-resort decoder, and that it starts: one that's found but won't run `-version` (say, a library it needs was upgraded away) is a warning naming why, with how to repair it. |
 | Memory | At least 4 GB of memory is free. |
 
 A status is `ok`, `info`, `warn` or `fail`. Only `fail` counts: doctor exits `0` when
