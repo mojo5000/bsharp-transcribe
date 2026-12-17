@@ -106,8 +106,19 @@ Run `bsharp-transcribe` with no arguments in a terminal to get a menu of the sam
 | `o` | Open last result | Opens the MIDI files the last Transcribe wrote. |
 | `q` | Quit | |
 
-You can type a path, or drag a file in from Finder or a file manager; quoted paths and
-escaped spaces both work. A folder with no audio files is left out with a warning.
+Transcribe opens a browser in the folder you started from. It lists folders, then audio
+files:
+
+- ↑/↓ (or `j`/`k`) to move, Enter to open a folder or pick a file.
+- `..` or ← goes up a folder.
+- "Use this folder" picks the folder you're in: every audio file in it, as with a folder
+  given to `transcribe`.
+- "Type a path…" takes a typed path, or one dragged in from Finder or a file manager;
+  quoted paths and escaped spaces both work. A typed folder opens in the browser.
+- Backspace or Esc goes back to the menu.
+
+After each pick it asks whether to add another; the next browse opens where the last one
+left off. A folder with no audio files is left out with a warning.
 
 Ctrl-C during a run works as in [`transcribe`](#stopping-a-run), then the menu comes back. If
 the model won't load, the menu shows the doctor checks that failed. The menu remembers

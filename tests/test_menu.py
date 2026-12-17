@@ -13,6 +13,7 @@ from bsharp_transcribe import doctor, menu
 from bsharp_transcribe.cli import main
 from bsharp_transcribe.commands import transcribe
 from bsharp_transcribe.errors import ErrorCode, TranscribeError
+from bsharp_transcribe.runner import AUDIO_EXTENSIONS
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -69,12 +70,14 @@ class Answers:
         self.paths = list(paths)
         self.confirms = list(confirms)
         self.asked: list[str] = []
-        monkeypatch.setattr(prompts, "path", self._path)
+        self.browsed: list[dict] = []
+        monkeypatch.setattr(prompts, "browse", self._browse)
         monkeypatch.setattr(prompts, "confirm", self._confirm)
         monkeypatch.setattr(prompts, "select", lambda message, **kw: device)
 
-    def _path(self, message, **kw):
+    def _browse(self, message, **kw):
         self.asked.append(message)
+        self.browsed.append(kw)
         return self.paths.pop(0)
 
     def _confirm(self, message, **kw):
@@ -129,7 +132,7 @@ def test_arguments_run_the_cli_not_the_menu(monkeypatch):
 
 def test_transcribe_writes_the_midi_and_returns_to_the_menu(tmp_path, monkeypatch, engine):
     wav = audio(tmp_path, "piece.wav")
-    answers = Answers(monkeypatch, paths=[str(wav)], confirms=[False])
+    answers = Answers(monkeypatch, paths=[wav], confirms=[False])
     session = run_menu("(T)ranscribe")
     output = tmp_path / "piece.transkun.mid"
     assert output.read_bytes() == b"MThd"
@@ -137,13 +140,13 @@ def test_transcribe_writes_the_midi_and_returns_to_the_menu(tmp_path, monkeypatc
     assert answers.asked == ["File or folder to transcribe", "Add another?"]
 
 
-def test_transcribe_takes_several_inputs_and_a_quoted_path(tmp_path, monkeypatch, engine):
+def test_transcribe_takes_several_inputs(tmp_path, monkeypatch, engine):
     folder = tmp_path / "my folder"
     folder.mkdir()
     audio(folder, "a.wav")
     audio(folder, "b.wav")
     single = audio(tmp_path, "c.wav")
-    Answers(monkeypatch, paths=[f"'{folder}'", str(single)], confirms=[True, False])
+    Answers(monkeypatch, paths=[folder, single], confirms=[True, False])
     session = run_menu("(T)ranscribe")
     assert [p.name for p in session.last_outputs] == [
         "a.transkun.mid",
@@ -152,17 +155,33 @@ def test_transcribe_takes_several_inputs_and_a_quoted_path(tmp_path, monkeypatch
     ]
 
 
-def test_missing_path_is_asked_again(tmp_path, monkeypatch, engine, capsys):
+def test_browse_offers_audio_files_and_folders_from_the_working_folder(
+    tmp_path, monkeypatch, engine
+):
+    monkeypatch.chdir(tmp_path)
     wav = audio(tmp_path, "piece.wav")
-    Answers(monkeypatch, paths=[str(tmp_path / "nope.wav"), str(wav)], confirms=[False])
+    answers = Answers(monkeypatch, paths=[wav], confirms=[False])
     run_menu("(T)ranscribe")
-    assert "Not found" in capsys.readouterr().out
-    assert (tmp_path / "piece.transkun.mid").exists()
+    (asked,) = answers.browsed
+    assert asked["start"] == tmp_path
+    assert asked["kind"] == "any"
+    assert asked["extensions"] == AUDIO_EXTENSIONS
+
+
+def test_each_pick_opens_where_the_last_left_off(tmp_path, monkeypatch, engine):
+    folder = tmp_path / "takes"
+    folder.mkdir()
+    first = audio(folder, "a.wav")
+    second = audio(tmp_path, "b.wav")
+    answers = Answers(monkeypatch, paths=[first, folder, second], confirms=[True, True, False])
+    run_menu("(T)ranscribe")
+    # After a file, its folder with it selected; after a folder, the folder it's in.
+    assert [kw["start"] for kw in answers.browsed[1:]] == [first, tmp_path]
 
 
 def test_folder_without_audio_says_so_and_returns(tmp_path, monkeypatch, engine, capsys):
     (tmp_path / "notes.txt").write_text("hi")
-    Answers(monkeypatch, paths=[str(tmp_path)], confirms=[False])
+    Answers(monkeypatch, paths=[tmp_path], confirms=[False])
     session = run_menu("(T)ranscribe")
     assert "No audio files in" in capsys.readouterr().out
     assert engine.calls == 0
@@ -173,20 +192,20 @@ def test_existing_output_asks_before_overwriting(tmp_path, monkeypatch, engine, 
     wav = audio(tmp_path, "piece.wav")
     output = tmp_path / "piece.transkun.mid"
     output.write_bytes(b"old")
-    answers = Answers(monkeypatch, paths=[str(wav)], confirms=[False, False])
+    answers = Answers(monkeypatch, paths=[wav], confirms=[False, False])
     run_menu("(T)ranscribe")
     assert answers.asked[-1] == "piece.transkun.mid already exists. Overwrite it?"
     assert output.read_bytes() == b"old"
     assert "skipped" in capsys.readouterr().out
 
-    Answers(monkeypatch, paths=[str(wav)], confirms=[False, True])
+    Answers(monkeypatch, paths=[wav], confirms=[False, True])
     run_menu("(T)ranscribe")
     assert output.read_bytes() == b"MThd"
 
 
 def test_device_choice_reaches_the_engine(tmp_path, monkeypatch, engine):
     wav = audio(tmp_path, "piece.wav")
-    Answers(monkeypatch, paths=[str(wav)], confirms=[False], device="mps")
+    Answers(monkeypatch, paths=[wav], confirms=[False], device="mps")
     run_menu("(T)ranscribe")
     assert engine.device == "mps"
 
@@ -202,7 +221,7 @@ def test_model_missing_shows_the_doctors_fix(tmp_path, monkeypatch, engine, caps
         ],
     )
     wav = audio(tmp_path, "piece.wav")
-    Answers(monkeypatch, paths=[str(wav)], confirms=[False])
+    Answers(monkeypatch, paths=[wav], confirms=[False])
     run_menu("(T)ranscribe")
     out = capsys.readouterr().out
     assert "checkpoint missing" in out
@@ -216,7 +235,7 @@ def test_ctrl_c_during_a_run_returns_to_the_menu(tmp_path, monkeypatch, engine, 
 
     engine.on_transcribe = interrupt
     wav = audio(tmp_path, "piece.wav")
-    Answers(monkeypatch, paths=[str(wav)], confirms=[False])
+    Answers(monkeypatch, paths=[wav], confirms=[False])
     opened = []
     monkeypatch.setattr(menu, "check_install", lambda: opened.append("doctor"))
     run_menu("(T)ranscribe", "(D)octor")
@@ -255,18 +274,19 @@ def test_open_failure_is_a_warning(tmp_path, monkeypatch, capsys):
     assert "Could not open" in capsys.readouterr().out
 
 
-def test_t_then_a_wav_then_enter_in_a_live_menu(tmp_path, engine):
-    # End-to-end through clikit's real prompts: t, type the path, Enter through the
-    # defaults (no other input, auto device), then q.
+def test_t_then_a_wav_then_enter_in_a_live_menu(tmp_path, monkeypatch, engine):
+    # End-to-end through clikit's real prompts: t, Enter on the first entry in the
+    # browser (the wav), Enter through the defaults (no other input, auto device), then q.
     from prompt_toolkit.application.current import create_app_session
     from prompt_toolkit.input.defaults import create_pipe_input
     from prompt_toolkit.output import DummyOutput
 
-    wav = audio(tmp_path, "piece.wav")
+    audio(tmp_path, "piece.wav")
+    monkeypatch.chdir(tmp_path)
     session = menu.Session()
     with create_pipe_input() as inp, create_app_session(input=inp, output=DummyOutput()):
         inp.send_text("t")
-        inp.send_text(f"{wav}\r")
+        inp.send_text("\r")  # the browser's first entry: piece.wav
         inp.send_text("\r")  # Add another? (No)
         inp.send_text("\r")  # Device (auto)
         inp.send_text("q")

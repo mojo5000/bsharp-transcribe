@@ -97,8 +97,9 @@ arguments and `3` when the model or the device isn't available. Then
 
 Run `bsharp-transcribe` with no arguments in a terminal for a menu:
 
-- **Transcribe** (`t`) asks for files or folders (type a path, or drag them in from Finder or a
-  file manager), the device, and whether to overwrite existing MIDI files.
+- **Transcribe** (`t`) asks for files or folders (browse to them with the arrow keys, or
+  choose "Type a path…" to type one or drag it in from Finder or a file manager), the
+  device, and whether to overwrite existing MIDI files.
 - **Doctor** (`d`) checks the install.
 - **Open last result** (`o`) opens the MIDI files the last run wrote.
 - `q` quits.

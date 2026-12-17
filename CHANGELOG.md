@@ -16,6 +16,13 @@ Notable changes to bsharp-transcribe. The format follows
 - CI on macOS, Linux and Windows, a secret scan, and a sign-off check on pull requests.
 - An SPDX license header on every source file.
 
+### Changed
+
+- The menu's Transcribe picks files and folders by browsing: arrow through folders, Enter
+  on an audio file, or "Use this folder" for all the audio in one. "Type a path…" still
+  takes a typed, pasted or dragged-in path. Each pick after the first opens where the last
+  left off.
+
 ### Fixed
 
 - `doctor` runs `ffmpeg -version` rather than only finding `ffmpeg` on PATH. One that won't
