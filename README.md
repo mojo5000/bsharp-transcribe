@@ -97,8 +97,9 @@ arguments and `3` when the model or the device isn't available. Then
 
 Run `bsharp-transcribe` with no arguments in a terminal for a menu:
 
-- **Transcribe** (`t`) asks for files or folders (type a path, or drag them in from Finder or a
-  file manager), the device, and whether to overwrite existing MIDI files.
+- **Transcribe** (`t`) asks for files or folders (browse to them with the arrow keys, or
+  choose "Type a path…" to type one or drag it in from Finder or a file manager), the
+  device, and whether to overwrite existing MIDI files.
 - **Doctor** (`d`) checks the install.
 - **Open last result** (`o`) opens the MIDI files the last run wrote.
 - `q` quits.
@@ -132,9 +133,9 @@ request, event and error code, with a worked session.
 
 Anything with an audio track, mono or stereo, at any sample rate:
 
-- **WAV, AIFF, FLAC, OGG and MP3**, read by soundfile.
-- **m4a/AAC, and video files such as `.mp4` and `.mov`**, read by PyAV, whose ffmpeg
-  libraries come with the install.
+- **WAV, AIFF, CAF, FLAC, OGG, Opus and MP3**, read by soundfile.
+- **m4a/AAC, WMA, WavPack, Matroska audio, and video files such as `.mp4`, `.mov`, `.mkv`
+  and `.webm`**, read by PyAV, whose ffmpeg libraries come with the install.
 - **Anything else ffmpeg reads**, if an `ffmpeg` is on your PATH. It's optional; `doctor`
   says how to install it.
 

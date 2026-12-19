@@ -7,8 +7,6 @@ so the menu adds prompts, not behaviour. Ctrl-C during a run returns to the menu
 quits. Nothing is remembered between sessions. Nothing here imports torch.
 """
 
-import contextlib
-import shlex
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -21,7 +19,7 @@ from bsharp_transcribe.errors import ErrorCode
 from bsharp_transcribe.events import DEVICES, Job
 from bsharp_transcribe.platform import OpenError, open_file
 from bsharp_transcribe.render import HINTS, HumanRenderer
-from bsharp_transcribe.runner import expand_inputs, output_path, run
+from bsharp_transcribe.runner import AUDIO_EXTENSIONS, expand_inputs, output_path, run
 
 TITLE = "bsharp-transcribe"
 THEME = "clay"
@@ -62,18 +60,20 @@ def transcribe(session: Session) -> None:
 
 
 def ask_inputs() -> list[Path]:
-    """One or more files or folders that exist; a folder with no audio files is left out."""
+    """One or more files or folders, picked by browsing from the working folder; a folder
+    with no audio files is left out. Each pick after the first opens where the last left off.
+    """
     inputs: list[Path] = []
+    start = Path.cwd()
     while True:
-        answer = prompts.path("File or folder to transcribe").strip()
-        path = _parse_path(answer)
-        if path is None:
-            ui.error(f"Not found: {answer}" if answer else "Enter a file or folder.")
-            continue
+        path = prompts.browse(
+            "File or folder to transcribe", start=start, kind="any", extensions=AUDIO_EXTENSIONS
+        )
         if path.is_dir() and not expand_inputs([path]):
             ui.warn(f"No audio files in {path}.")
         else:
             inputs.append(path)
+        start = path.parent if path.is_dir() else path
         if not prompts.confirm("Add another?", default=False):
             return inputs
 
@@ -129,19 +129,6 @@ def open_last(session: Session) -> None:
             open_file(output, warn=ui.warn)
         except OpenError as exc:
             ui.warn(str(exc))
-
-
-def _parse_path(answer: str) -> Path | None:
-    """The path typed, or pasted or dragged in from a file manager (quoted, or with escaped
-    spaces), if it exists."""
-    candidates = [answer]
-    with contextlib.suppress(ValueError):
-        candidates += shlex.split(answer)[:1]
-    for candidate in candidates:
-        path = Path(candidate).expanduser()
-        if candidate and path.exists():
-            return path
-    return None
 
 
 def _checks() -> list[doctor.Check]:

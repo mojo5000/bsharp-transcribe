@@ -30,7 +30,7 @@ dependencies = [
     # PyAV: BSD; its wheels carry LGPL ffmpeg libraries, fetched by the user's install.
     "av>=14",
     "click>=8.1,<9",
-    "blockhead-clikit @ git+https://github.com/mojo5000/blockhead-clikit@v0.1.3",
+    "blockhead-clikit @ git+https://github.com/mojo5000/blockhead-clikit@v0.1.4",
 ]
 
 # Installed from git at a release tag (vMAJOR.MINOR.PATCH on dev, matching `version` above);

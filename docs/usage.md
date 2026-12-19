@@ -49,8 +49,10 @@ bsharp-transcribe transcribe recordings/ --out-dir midi/ --device cpu --force
   input or in `--out`. `nocturne.wav` gives `nocturne.transkun.mid`.
 - **Folders** expand to the audio files directly inside them (not in subfolders), sorted by
   name, hidden files left out. The extensions counted as audio are `.wav`, `.aif`, `.aiff`,
-  `.flac`, `.ogg`, `.mp3`, `.m4a`, `.aac`, `.mp4`, `.mov` and `.caf`. A file named directly
-  is tried whatever its extension.
+  `.aifc`, `.caf`, `.flac`, `.ogg`, `.oga`, `.opus`, `.mp3`, `.m4a`, `.aac`, `.wma`, `.wv`,
+  `.mka`, and the video files `.mp4`, `.m4v`, `.mov`, `.mkv`, `.webm`, `.avi` and `.3gp`.
+  The menu's browser lists the same ones. A file named directly is tried whatever its
+  extension.
 - **Existing outputs** are skipped unless you pass `--force`. A run whose files are all
   skipped doesn't load the model, so it finishes at once.
 - **Two inputs, one output.** If two inputs would write the same file (`take.wav` and
@@ -106,8 +108,19 @@ Run `bsharp-transcribe` with no arguments in a terminal to get a menu of the sam
 | `o` | Open last result | Opens the MIDI files the last Transcribe wrote. |
 | `q` | Quit | |
 
-You can type a path, or drag a file in from Finder or a file manager; quoted paths and
-escaped spaces both work. A folder with no audio files is left out with a warning.
+Transcribe opens a browser in the folder you started from. It lists folders, then audio
+files:
+
+- ↑/↓ (or `j`/`k`) to move, Enter to open a folder or pick a file.
+- `..` or ← goes up a folder.
+- "Use this folder" picks the folder you're in: every audio file in it, as with a folder
+  given to `transcribe`.
+- "Type a path…" takes a typed path, or one dragged in from Finder or a file manager;
+  quoted paths and escaped spaces both work. A typed folder opens in the browser.
+- Backspace or Esc goes back to the menu.
+
+After each pick it asks whether to add another; the next browse opens where the last one
+left off. A folder with no audio files is left out with a warning.
 
 Ctrl-C during a run works as in [`transcribe`](#stopping-a-run), then the menu comes back. If
 the model won't load, the menu shows the doctor checks that failed. The menu remembers
